@@ -12,7 +12,7 @@ struct TimerStateData: Codable, Sendable {
     var accumulatedSeconds: TimeInterval
     var pauseDate: Date?
 
-    static let empty = TimerStateData(
+    nonisolated static let empty = TimerStateData(
         phase: .idle,
         startDate: .now,
         accumulatedSeconds: 0,

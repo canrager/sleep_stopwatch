@@ -7,6 +7,8 @@ struct PauseTimerIntent: LiveActivityIntent {
 
     func perform() async throws -> some IntentResult {
         var state = SharedDefaults.timerState
+        guard state.phase == .running else { return .result() }
+
         let elapsed = Date.now.timeIntervalSince(state.startDate)
         state.accumulatedSeconds += elapsed
         state.phase = .paused
@@ -19,10 +21,9 @@ struct PauseTimerIntent: LiveActivityIntent {
             accumulatedSeconds: state.accumulatedSeconds
         )
 
+        let content = ActivityContent(state: contentState, staleDate: nil)
         for activity in Activity<SleepStopwatchAttributes>.activities {
-            await activity.update(
-                ActivityContent(state: contentState, staleDate: nil)
-            )
+            await activity.update(content)
         }
 
         return .result()

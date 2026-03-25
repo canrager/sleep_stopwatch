@@ -1,0 +1,19 @@
+# Xcode user data
+xcuserdata/
+*.xcuserdatad
+*.xcworkspace/xcuserdata/
+
+# Build products
+build/
+DerivedData/
+
+# macOS
+.DS_Store
+
+# CocoaPods / SPM
+Pods/
+.build/
+
+# Provisioning profiles
+*.mobileprovision
+*.provisionprofile

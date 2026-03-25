@@ -1,4 +1,5 @@
 import ActivityKit
+import AppIntents
 import SwiftUI
 import WidgetKit
 
@@ -46,21 +47,22 @@ struct SleepStopwatchLiveActivity: Widget {
 
     @ViewBuilder
     private func lockScreenView(context: ActivityViewContext<SleepStopwatchAttributes>) -> some View {
-        VStack(spacing: 12) {
-            HStack {
-                Image(systemName: "moon.zzz.fill")
-                    .foregroundStyle(.indigo)
-                Text("Sleep Timer")
-                    .font(.headline)
-                    .foregroundStyle(.white)
-                Spacer()
+        HStack {
+            VStack(alignment: .leading, spacing: 4) {
+                HStack {
+                    Image(systemName: "moon.zzz.fill")
+                        .foregroundStyle(.indigo)
+                    Text(SharedDefaults.widgetTitle)
+                        .font(.headline)
+                        .foregroundStyle(.white)
+                }
                 timerDisplay(context: context)
                     .font(.title)
                     .fontWeight(.bold)
                     .monospacedDigit()
                     .foregroundStyle(.white)
             }
-
+            Spacer()
             buttonRow(context: context)
         }
     }
@@ -91,50 +93,31 @@ struct SleepStopwatchLiveActivity: Widget {
         let state = context.state
         switch state.phase {
         case .running:
-            HStack(spacing: 12) {
-                Button(intent: ResetTimerIntent()) {
-                    Label("Reset", systemImage: "arrow.counterclockwise")
-                        .font(.subheadline)
-                        .fontWeight(.medium)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 8)
-                }
-                .tint(.orange)
-
-                Button(intent: PauseTimerIntent()) {
-                    Label("Pause", systemImage: "pause.fill")
-                        .font(.subheadline)
-                        .fontWeight(.medium)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 8)
-                }
-                .tint(.blue)
+            HStack(spacing: 8) {
+                circleButton(intent: ResetTimerIntent(), icon: "arrow.counterclockwise", color: .orange)
+                circleButton(intent: PauseTimerIntent(), icon: "pause.fill", color: .blue)
             }
 
         case .paused:
-            HStack(spacing: 12) {
-                Button(intent: ContinueTimerIntent()) {
-                    Label("Continue", systemImage: "play.fill")
-                        .font(.subheadline)
-                        .fontWeight(.medium)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 8)
-                }
-                .tint(.green)
-
-                Button(intent: LogSleepIntent()) {
-                    Label("Log", systemImage: "checkmark.circle.fill")
-                        .font(.subheadline)
-                        .fontWeight(.medium)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 8)
-                }
-                .tint(.indigo)
+            HStack(spacing: 8) {
+                circleButton(intent: ContinueTimerIntent(), icon: "play.fill", color: .green)
+                circleButton(intent: LogSleepIntent(), icon: "checkmark.circle.fill", color: .indigo)
             }
 
         case .idle:
             EmptyView()
         }
+    }
+
+    private func circleButton<I: LiveActivityIntent>(intent: I, icon: String, color: Color) -> some View {
+        Button(intent: intent) {
+            Image(systemName: icon)
+                .font(.title2)
+                .fontWeight(.semibold)
+                .frame(width: 48, height: 48)
+        }
+        .tint(color)
+        .clipShape(Circle())
     }
 
     // MARK: - Helpers

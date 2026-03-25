@@ -27,4 +27,20 @@ final class SleepEntry {
         formatter.dateFormat = "MMM d, yyyy"
         return formatter.string(from: date)
     }
+
+    var startTime: Date {
+        date.addingTimeInterval(-duration)
+    }
+
+    var formattedStartTime: String {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "HH:mm"
+        return formatter.string(from: startTime)
+    }
+
+    var formattedEndTime: String {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "HH:mm"
+        return formatter.string(from: date)
+    }
 }

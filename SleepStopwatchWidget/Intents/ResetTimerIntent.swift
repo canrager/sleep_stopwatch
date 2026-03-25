@@ -6,6 +6,7 @@ struct ResetTimerIntent: LiveActivityIntent {
     static var description: IntentDescription = "Resets the sleep timer to zero"
 
     func perform() async throws -> some IntentResult {
+        print("🔴 ResetTimerIntent.perform() called")
         var state = SharedDefaults.timerState
         state.phase = .running
         state.startDate = .now

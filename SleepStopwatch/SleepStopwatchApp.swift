@@ -35,6 +35,7 @@ struct SleepStopwatchApp: App {
                 BackgroundTaskManager.scheduleAutoStart()
                 NotificationManager.requestPermission()
                 NotificationManager.scheduleDailyReminder()
+                Task { try? await HealthKitManager.shared.requestAuthorization() }
             }
         }
     }

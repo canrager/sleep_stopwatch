@@ -1,16 +1,17 @@
 import Foundation
 
-struct SharedDefaults {
+enum SharedDefaults: Sendable {
     static let suiteName = "group.com.sleepstopwatch.shared"
     static let timerStateKey = "timerState"
     static let autoStartHourKey = "autoStartHour"
     static let autoStartMinuteKey = "autoStartMinute"
+    static let widgetTitleKey = "widgetTitle"
 
-    static var suite: UserDefaults {
+    nonisolated static var suite: UserDefaults {
         UserDefaults(suiteName: suiteName)!
     }
 
-    static var timerState: TimerStateData {
+    nonisolated static var timerState: TimerStateData {
         get {
             guard let data = suite.data(forKey: timerStateKey),
                   let state = try? JSONDecoder().decode(TimerStateData.self, from: data)
@@ -26,7 +27,7 @@ struct SharedDefaults {
         }
     }
 
-    static var autoStartHour: Int {
+    nonisolated static var autoStartHour: Int {
         get {
             let val = suite.integer(forKey: autoStartHourKey)
             return val == 0 && !suite.bool(forKey: "autoStartConfigured") ? 21 : val
@@ -37,7 +38,7 @@ struct SharedDefaults {
         }
     }
 
-    static var autoStartMinute: Int {
+    nonisolated static var autoStartMinute: Int {
         get {
             let val = suite.integer(forKey: autoStartMinuteKey)
             return val == 0 && !suite.bool(forKey: "autoStartConfigured") ? 30 : val
@@ -45,6 +46,15 @@ struct SharedDefaults {
         set {
             suite.set(newValue, forKey: autoStartMinuteKey)
             suite.set(true, forKey: "autoStartConfigured")
+        }
+    }
+
+    nonisolated static var widgetTitle: String {
+        get {
+            suite.string(forKey: widgetTitleKey) ?? "Du Macher"
+        }
+        set {
+            suite.set(newValue, forKey: widgetTitleKey)
         }
     }
 }

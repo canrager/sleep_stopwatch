@@ -7,6 +7,7 @@ struct ContentView: View {
     @State private var showSettings = false
     @State private var autoStartHour = SharedDefaults.autoStartHour
     @State private var autoStartMinute = SharedDefaults.autoStartMinute
+    @State private var widgetTitle = SharedDefaults.widgetTitle
 
     var body: some View {
         NavigationStack {
@@ -28,6 +29,9 @@ struct ContentView: View {
                                         .font(.title2)
                                         .fontWeight(.semibold)
                                         .foregroundStyle(.indigo)
+                                    Text("\(entry.formattedStartTime) – \(entry.formattedEndTime)")
+                                        .font(.subheadline)
+                                        .foregroundStyle(.secondary)
                                 }
                                 Spacer()
                                 Image(systemName: "moon.fill")
@@ -53,11 +57,19 @@ struct ContentView: View {
                         EditButton()
                     }
                 }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        TimerManager.shared.startActivity()
+                    } label: {
+                        Label("Start Timer", systemImage: "play.fill")
+                    }
+                }
             }
             .sheet(isPresented: $showSettings) {
                 SettingsView(
                     autoStartHour: $autoStartHour,
-                    autoStartMinute: $autoStartMinute
+                    autoStartMinute: $autoStartMinute,
+                    widgetTitle: $widgetTitle
                 )
             }
         }
@@ -79,12 +91,16 @@ struct ContentView: View {
 struct SettingsView: View {
     @Binding var autoStartHour: Int
     @Binding var autoStartMinute: Int
+    @Binding var widgetTitle: String
     @Environment(\.dismiss) private var dismiss
     @State private var selectedTime: Date
+    @State private var editableTitle: String
 
-    init(autoStartHour: Binding<Int>, autoStartMinute: Binding<Int>) {
+    init(autoStartHour: Binding<Int>, autoStartMinute: Binding<Int>, widgetTitle: Binding<String>) {
         _autoStartHour = autoStartHour
         _autoStartMinute = autoStartMinute
+        _widgetTitle = widgetTitle
+        _editableTitle = State(initialValue: widgetTitle.wrappedValue)
 
         var components = DateComponents()
         components.hour = autoStartHour.wrappedValue
@@ -95,6 +111,10 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                Section("Widget Title") {
+                    TextField("Title", text: $editableTitle)
+                }
+
                 Section("Auto-Start Time") {
                     DatePicker(
                         "Timer starts at",
@@ -122,6 +142,8 @@ struct SettingsView: View {
                         autoStartMinute = components.minute ?? 30
                         SharedDefaults.autoStartHour = autoStartHour
                         SharedDefaults.autoStartMinute = autoStartMinute
+                        widgetTitle = editableTitle
+                        SharedDefaults.widgetTitle = editableTitle
 
                         // Reschedule with new time
                         BackgroundTaskManager.scheduleAutoStart()

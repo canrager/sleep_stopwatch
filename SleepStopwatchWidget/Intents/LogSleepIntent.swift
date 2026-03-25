@@ -9,6 +9,8 @@ struct LogSleepIntent: LiveActivityIntent {
     func perform() async throws -> some IntentResult {
         let state = SharedDefaults.timerState
         let duration = state.accumulatedSeconds
+        let endDate = Date.now
+        let startDate = endDate.addingTimeInterval(-duration)
 
         // Save to SwiftData via shared App Group container
         if duration > 0 {
@@ -21,9 +23,12 @@ struct LogSleepIntent: LiveActivityIntent {
             let container = try ModelContainer(for: schema, configurations: [config])
             let context = ModelContext(container)
 
-            let entry = SleepEntry(date: .now, duration: duration)
+            let entry = SleepEntry(date: endDate, duration: duration)
             context.insert(entry)
             try context.save()
+
+            // Save to Apple Health
+            try? await HealthKitManager.shared.saveSleep(start: startDate, end: endDate)
         }
 
         // Reset timer state

@@ -17,6 +17,24 @@ final class TimerManager {
 
     func startActivity() {
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
+
+        // End any stale activities first
+        let existing = Activity<SleepStopwatchAttributes>.activities
+        if !existing.isEmpty {
+            Task {
+                for activity in existing {
+                    await activity.end(nil, dismissalPolicy: .immediate)
+                }
+            }
+        }
+        // Clear stale reference (e.g. activity ended by widget intent in another process)
+        if let current = currentActivity, current.activityState == .ended || current.activityState == .dismissed {
+            currentActivity = nil
+        }
+        // Also sync with shared state: if timer was reset but reference lingers, clear it
+        if SharedDefaults.timerState.phase == .idle {
+            currentActivity = nil
+        }
         guard currentActivity == nil else { return }
 
         let state = SleepStopwatchAttributes.ContentState(
